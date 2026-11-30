@@ -7,6 +7,8 @@ function INFO(){
   var i=ALL.info;if(!i||typeof i!='object')i=ALL.info={};
   if(!Array.isArray(i.links))i.links=[];
   return i}
+/* tab Info tampil ke publik kecuali admin mematikannya (ALL.info.off) */
+function infOn(){return !INFO().off}
 /* hanya http/https yang boleh diklik; "discord.gg/abc" otomatis diberi https:// */
 function infUrl(u){
   u=String(u||'').trim();if(!u)return'';
@@ -32,7 +34,9 @@ function infBody(){
 
 function infEdit(){
   var I=INFO(),L=I.links;
-  var h='<div class="card"><h2>Edit halaman Info</h2>'
+  var on=infOn(),h='<div class="card"><h2>Edit halaman Info</h2>'
+    +'<div class="swr"><button class="sw" type="button" role="switch" aria-checked="'+on+'" data-ia="tog" aria-label="Tampilkan tab Info ke publik"><i aria-hidden="true"></i><span>'+(on?'ON':'OFF')+'</span></button>'
+    +'<p class="m" style="margin:0">'+(on?'Tab Info tampil untuk semua orang.':'Tab Info disembunyikan dari publik. Hanya admin yang bisa melihatnya.')+'</p></div>'
     +'<div class="row"><div><label class="m" for="ii-t">Judul halaman (bisa diubah)</label><input id="ii-t" data-ii="title" maxlength="40" placeholder="'+esc(INFO_T)+'" value="'+esc(I.title||'')+'"></div></div>'
     +'<div class="row"><div><label class="m" for="ii-s">Deskripsi singkat (opsional)</label><input id="ii-s" data-ii="sub" maxlength="120" placeholder="Contoh: Semua link penting turnamen ada di sini" value="'+esc(I.sub||'')+'"></div></div>'
     +'<div class="row"><div><label class="m" for="inf-logo">Logo halaman Info</label><div class="acts" style="margin:6px 0 0;align-items:center"><input type="file" id="inf-logo" accept="image/*" style="max-width:240px">'
@@ -55,7 +59,7 @@ function infEdit(){
     +'<p class="m" style="margin:12px 0 0">Urutan di sini sama dengan urutan yang dilihat publik. Perubahan langsung tersimpan.</p></div>';
   return h}
 
-function viewInfo(){return'<div class="card infc" id="infp">'+infBody()+'</div>'+(ADM?infEdit():'')}
+function viewInfo(){return(ADM&&!infOn()?'<div class="wkoff">Tab Info sedang OFF: publik tidak melihatnya</div>':'')+'<div class="card infc" id="infp">'+infBody()+'</div>'+(ADM?infEdit():'')}
 
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('button[data-ia]');if(!b||!ADM)return;
@@ -63,6 +67,7 @@ document.addEventListener('click',function(e){
   if(a=='add'||a=='addh'){if(L.length>=40){toast('Maksimal 40 item');return}L.push(a=='add'?{t:'l',n:'',s:'',u:'',e:''}:{t:'h',n:''})}
   else if(a=='del'){L.splice(i,1)}
   else if(a=='logodel'){delete I.logo}
+  else if(a=='tog'){I.off=!I.off}
   else if(a=='up'&&i>0){t=L[i];L[i]=L[i-1];L[i-1]=t}
   else if(a=='dn'&&i<L.length-1){t=L[i];L[i]=L[i+1];L[i+1]=t}
   else return;

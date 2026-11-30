@@ -22,7 +22,7 @@ function calc(){
   return rows}
 function mpts(m,id){var x=(S.res[m]||{})[id];return x&&x.p>0?(S.pts[x.p-1]||0)+(x.k||0)*S.kp:0}
 function nav(){
-  var T=[['klasemen','Klasemen'],['match','Input'],['tim','Tim'],['atur','Atur'],['info','Info']];var nv=document.getElementById('nav');nv.style.display='';if(!ADM)T=[['klasemen','Klasemen'],['info','Info']];
+  var T=[['klasemen','Klasemen'],['match','Input'],['tim','Tim'],['atur','Atur'],['info',infOn()?'Info':'Info (off)']];var nv=document.getElementById('nav');if(!ADM)T=infOn()?[['klasemen','Klasemen'],['info','Info']]:[];nv.style.display=T.length?'':'none';
   document.getElementById('nav').innerHTML=T.map(function(x){return'<button role="tab" aria-selected="'+(tab==x[0])+'" data-t="'+x[0]+'">'+x[1]+'</button>'}).join('')}
 function viewKlasemen(){
   var rows=calc(),done=Object.keys(S.res).filter(function(m){return Object.keys(S.res[m]).length}).length;
@@ -61,7 +61,7 @@ function viewAtur(){
   else h+='<div class="card"><h2>Hapus data</h2><p class="m">Menghapus semua tim, match, dan hasil di semua sesi, lalu mengulang turnamen dari awal.</p><button class="btn danger" id="rst">Reset turnamen</button></div>';
   return h}
 function sesNav(){document.getElementById('sch').innerHTML=SESI.filter(function(j){return ADM||sesCreated(j)}).map(function(j){var d=ALL.d[j],has=d&&Object.keys(d.res).some(function(m){return Object.keys(d.res[m]).length});return'<button class="chip'+(ADM&&!sesCreated(j)?' off':'')+'" aria-pressed="'+(j==ALL.cur)+'" data-s="'+j+'"'+(ADM&&!sesCreated(j)?' title="Belum dibuat: hanya terlihat oleh admin"':'')+'>'+j+(has?' •':'')+'</button>'}).join('')}
-function render(){var sn=window.lbSnap?lbSnap():null;if(!ADM&&tab!='klasemen'&&tab!='info')tab='klasemen';pubSes();chk();wab();requestAnimationFrame(fx);sesNav();nav();hm();ttl();adb();var v={klasemen:viewKlasemen,match:viewMatch,tim:viewTim,atur:viewAtur,info:viewInfo}[tab];document.getElementById('main').innerHTML=wkMain(v);if(window.lbFlip)lbFlip(sn);if(window.lqFx)lqFx();pubvis();if(tab=='atur'){try{var q=localStorage.getItem(HK);if(q)setHero(q)}catch(e){}}}
+function render(){var sn=window.lbSnap?lbSnap():null;if(!ADM&&tab!='klasemen'&&!(tab=='info'&&infOn()))tab='klasemen';pubSes();chk();wab();requestAnimationFrame(fx);sesNav();nav();hm();ttl();adb();var v={klasemen:viewKlasemen,match:viewMatch,tim:viewTim,atur:viewAtur,info:viewInfo}[tab];document.getElementById('main').innerHTML=wkMain(v);if(window.lbFlip)lbFlip(sn);if(window.lqFx)lqFx();pubvis();if(tab=='atur'){try{var q=localStorage.getItem(HK);if(q)setHero(q)}catch(e){}}}
 function hm(){var e=document.getElementById('hm'),t=document.getElementById('tg');if(e)e.textContent=(ALL.desc||'').trim()||'Mode squad, '+S.teams.length+' slot, main event setiap hari 14.00–01.00 WIB';if(t)t.textContent=(ALL.slogan||'').trim()||'Good Game, Good Friend ✦';if(t)t.style.color=ALL.sloganColor||'';if(e)e.style.color=ALL.descColor||''}
 function setHero(u){var h=document.getElementById('hero'),t=document.getElementById('thm');
   if(u){h.style.setProperty('--himg','url("'+u+'")');h.classList.add('cu');if(t)t.style.backgroundImage='url("'+u+'")'}
